@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { faker, simpleFaker } from "@faker-js/faker";
-	import { type Table } from "@tanstack/table-core";
+	import { type SortingState, type Table } from "@tanstack/table-core";
 	import { type ResourceReturn, resource } from "runed";
 	import { useSearchParams } from "runed/kit";
 	import { z } from "zod/v4-mini";
+	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
-	import PersistedDataTable from "$lib/components/PersistedDataTable/PersistedDataTable.svelte";
+	import PersistedDataTable from "$lib/components/PersistedDataTable2/PersistedDataTable.svelte";
 	import Button from "$lib/components/ui/button/button.svelte";
 	import * as Select from "$lib/components/ui/select";
 	import { columns, type Payment } from "./columns";
-    import { goto } from "$app/navigation";
 
 	let table = $state<Table<Payment>>();
 
@@ -17,8 +17,6 @@
 		//page.url.searchParams,
 		[() => table?.getState().pagination, () => table?.getState().sorting, () => table?.getState().columnFilters],
 		async ([pb, sb, fb], [pa, sa, fa], { data, signal }) => {
-			console.log(JSON.stringify(sb), JSON.stringify(sa));
-
 			let result: Payment[] = [];
 			for (let i = 0; i < (table?.getState().pagination.pageSize || 10); i++) {
 				result.push({
@@ -43,8 +41,12 @@
 			initialValue: [],
 		},
 	);
+	let sorting: SortingState = $state([]);
+	let prefix = $state("");
 </script>
 
+<Button onclick={() => prefix = "abc-"}>Set prefix</Button>
+<Button onclick={() => sorting = [{id: "email", desc: true}]}>Set parent sort state</Button>
 <Button onclick={table?.getColumn("email")?.getToggleSortingHandler()}>Sort by Email</Button>
 <Button
 	onclick={() => {
@@ -71,10 +73,10 @@
 	<div class="p-5 overflow-scroll bg-background">
 		<PersistedDataTable
 			bind:table
-			searchParamOptions={{debounce: 300}}
 			data={data.current || []}
 			{columns}
 			debug={false}
-			manuallyControlled />
+			manuallyControlled
+			sorting={sorting} />
 	</div>
 </div>

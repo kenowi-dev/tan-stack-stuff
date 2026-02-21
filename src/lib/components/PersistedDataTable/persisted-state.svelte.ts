@@ -14,15 +14,20 @@ export class PersistedDataTableState<T> {
 	#key: string;
 	#value: DistinctState<T>;
 
-	constructor(enabled: boolean, key: string, storage: PersistenceType, schema: SomeType, value: MaybeGetter<T>) {
-		this.#enabled = enabled;
-		this.#persistenceType = storage;
-		this.#key = key;
-		this.#value = new DistinctState(extract(value));
+	constructor(
+		enabled: MaybeGetter<boolean>,
+		key: MaybeGetter<string>,
+		storage: MaybeGetter<PersistenceType>,
+		schema: SomeType,
+		value: MaybeGetter<T>,
+	) {
+		this.#enabled = extract(enabled);
+		this.#persistenceType = extract(storage);
+		this.#key = extract(key);
 
-		if (enabled && storage === "urlParam") {
+		if (this.#enabled && this.#persistenceType === "urlParam") {
 			const urlSchema = z.object({
-				[key]: z._default(schema, extract(value)),
+				[this.#key]: z._default(schema, extract(value)),
 			});
 
 			this.#urlParam = useSearchParams(urlSchema, {
@@ -31,17 +36,23 @@ export class PersistedDataTableState<T> {
 				// This may reduce state changes but increases user input delay
 				debounce: 100,
 			});
-		}
-
-		if (enabled && (storage === "localStorage" || storage === "sessionStorage")) {
-			this.#persistedState = new PersistedState<T>(key, extract(value), {
-				connected: enabled,
-				storage: storage === "sessionStorage" ? "session" : "local",
+			this.#value = new DistinctState(() => this.#urlParam?.[this.#key] as T);
+		} else if (
+			this.#enabled
+			&& (this.#persistenceType === "localStorage" || this.#persistenceType === "sessionStorage")
+		) {
+			this.#persistedState = new PersistedState<T>(this.#key, extract(value), {
+				connected: this.#enabled,
+				storage: this.#persistenceType === "sessionStorage" ? "session" : "local",
 			});
+			this.#value = new DistinctState(() => this.#persistedState?.current as T);
+		} else {
+			this.#value = new DistinctState(extract(value));
 		}
 	}
 
 	get current(): T {
+		[this.#urlParam?.[this.#key], this.#persistedState?.current];
 		return this.#value.current;
 	}
 

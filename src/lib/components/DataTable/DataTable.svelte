@@ -77,50 +77,6 @@
 		columnSizing = $bindable({}),
 	}: DataTableProps<TData, TValue> = $props();
 
-	let stateDefaults = $derived({});
-
-	// These "distinct" functions make sure that incomming state changes only get passed through to the data table when the actul data changes
-	// Since some external state changes may trigger multiple times (state change -> sync url -> url change -> sync -> state change), this stops the duplicate propagation
-	//
-	// This also prevents cyclic state changes, if the called uses the table.getState() and passes it back into the data table.
-	//
-	// TODO: maybe it is better to put this into the "PersistedDataTable" and ensure that url changes do not trigger duplicate state changes.
-
-	let sorting2 = distinct(() => stateDefaults.sorting, {
-		// equals: arrayEquals((v1, v2) => v1?.id === v2?.id && v1?.desc === v2?.desc),
-		// onChange: (b, a) => callbacks.onSortingChange?.(b, a),
-	});
-
-	let pagination2 = distinct(() => stateDefaults.pagination, {
-		// equals: (v1, v2) => v1.pageIndex === v2.pageIndex && v1.pageSize === v2.pageSize,
-		// onChange: (b, a) => callbacks.onPaginationChange?.(b, a),
-	});
-
-	let columnFilters2 = distinct(() => stateDefaults.columnFilters, {
-		// equals: arrayEquals((v1, v2) => v1?.id === v2?.id && v1?.value === v2?.value),
-		// onChange: (b, a) => callbacks.onColumnFiltersChange?.(b, a),
-	});
-
-	let columnVisibility2 = distinct(() => stateDefaults.columnVisibility, {
-		// equals: (v1, v2) => Object.entries(v1).every((v) => v2[v[0]] === v[1]),
-		// onChange: (b, a) => callbacks.onColumnVisibilityChange?.(b, a),
-	});
-
-	let rowSelection2 = distinct(() => stateDefaults.rowSelection, {
-		// equals: (v1, v2) => Object.keys(v1).length === Object.keys(v2).length && Object.entries(v1).every((v) => v2[v[0]] === v[1]),
-		// onChange: (b, a) => callbacks.onRowSelectionChange?.(b, a),
-	});
-
-	let columnOrder2 = distinct(() => stateDefaults.columnOrder, {
-		// equals: arrayEquals((v1, v2) => v1 === v2),
-		// onChange: (b, a) => callbacks.onColumnOrderChange?.(b, a),
-	});
-
-	let columnSizing2 = distinct(() => stateDefaults.columnSizing, {
-		// equals: (v1, v2) => Object.entries(v1).every((v) => v2[v[0]] === v[1]),
-		// onChange: (b, a) => callbacks.onColumnSizingChange?.(b, a),
-	});
-
 	/**
 	 * ColumnSizingInfoState does not need to be exposed to the caller, since it is only needed to controll active resizing.
 	 * ColumnSizingState is exposed and provides all nessasery information
@@ -276,7 +232,6 @@
 				.join("; ");
 		},
 	);
-
 </script>
 
 <div class="rounded-md border block overflow-x-scroll overflow-y-hidden w-fit">

@@ -1,9 +1,9 @@
 import { extract, type MaybeGetter } from "runed";
 
 type Equals<T> = (v1: T, v2: T) => boolean;
-type OnChange<T> = (before: T, after: T) => void;
+type OnChange<T> = (update: T) => void;
 
-function isEqual<T>(obj1: T, obj2: T): boolean {
+export function isEqual<T>(obj1: T, obj2: T): boolean {
 	// Compare primitive types and null/undefined
 	if (obj1 === obj2) return true;
 
@@ -59,13 +59,11 @@ export class DistinctState<T> {
 	}
 
 	set current(next: T) {
-		const before = this.#value as T;
 		if (this.#equals(this.#value as T, next)) {
 			return;
 		}
-		console.log("new state");
 		this.#value = next;
-		this.#onChange?.(before, next);
+		this.#onChange?.(this.#value);
 	}
 }
 
@@ -87,10 +85,9 @@ export function distinct<T>(
 			return state;
 		},
 		set current(next) {
-			const before = state;
 			if (equals(state, next)) return;
 			state = next;
-			onChange?.(before, next);
+			onChange?.(state);
 		},
 	};
 }
